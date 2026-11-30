@@ -1,0 +1,52 @@
+
+#每一行一条规则，常用语法：
+
+# `# 开头`：注释行，仅做说明，不生效
+#  `xxx/`：末尾加斜杠 → **只匹配文件夹**，不匹配同名文件
+#  `*.后缀`：通配符 → 匹配所有该后缀的文件
+#  `!xxx`：反向忽略 → 强制保留某文件，即使前面规则已经把它忽略了
+#  `[abc]`：字符集通配符 → 匹配括号内任意一个字符
+
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Python build
+build/
+dist/
+*.egg-info/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Node.js
+node_modules/
+.pnpm-store/
+.vite/
+coverage/
+
+# Logs and runtime data
+logs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Editors
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vs/
+backend/data/
