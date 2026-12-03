@@ -52,6 +52,9 @@ button:focus-visible, textarea:focus-visible {
 .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
 .brand .brand-caption { margin-top: 3px; color: #aebcd1; font-size: 12px; }
 
+.sidebar-actions { display: grid; gap: 9px; }
+.workspace-link { text-decoration: none; }
+
 .new-chat {
   display: flex;
   align-items: center;
@@ -65,7 +68,7 @@ button:focus-visible, textarea:focus-visible {
   font-weight: 600;
   text-align: center;
 }
-.new-chat:hover:enabled { background: #334a66; }
+.new-chat:hover:enabled, .workspace-link:hover { background: #334a66; }
 
 .conversation-list { min-height: 0; overflow: auto; }
 .conversation-list h2 {
