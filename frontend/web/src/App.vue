@@ -141,9 +141,12 @@ onMounted(loadWorkspace)
         </div>
       </div>
 
-      <button class="new-chat" type="button" :disabled="busy" @click="newConversation">
-        <span aria-hidden="true">＋</span> 新建对话
-      </button>
+      <div class="sidebar-actions">
+        <button class="new-chat" type="button" :disabled="busy" @click="newConversation">
+          <span aria-hidden="true">＋</span> 新建对话
+        </button>
+        <a class="new-chat workspace-link" href="/rag">知识库问答</a>
+      </div>
 
       <section class="conversation-list" aria-labelledby="history-heading">
         <h2 id="history-heading">最近会话</h2>

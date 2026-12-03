@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AnyHttpUrl, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.config.path_conf import BASE_DIR, ENV_DIR
@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     DASHSCOPE_API_KEY: SecretStr = SecretStr("")
     AMAP_API_KEY: SecretStr = SecretStr("")
     CHAT_DB_PATH: Path = BASE_DIR / "data" / "chat.sqlite3"
+
+    RAG_API_KEY: SecretStr = SecretStr("")
+    RAG_BASE_URL: AnyHttpUrl = AnyHttpUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
+    RAG_CHAT_MODEL: str = "qwen-plus"
+    RAG_EMBEDDING_MODEL: str = "text-embedding-v4"
+    RAG_DB_PATH: Path = BASE_DIR / "data" / "rag.sqlite3"
+    RAG_TOP_K: int = Field(default=4, ge=1, le=10)
+    RAG_MIN_SIMILARITY: float = Field(default=0.45, ge=0, le=1)
 
 
 settings = Settings()

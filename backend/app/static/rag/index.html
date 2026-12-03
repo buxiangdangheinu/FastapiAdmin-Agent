@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识库问答 · FastAPI Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/rag/assets/rag.css">
+  <script src="/rag/assets/rag.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand">FastAPI Agent</span>
+      <nav class="topbar-nav" aria-label="工作台">
+        <a href="/chat/">智能助手</a>
+        <a href="/docs">API 文档</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <h1>知识库问答</h1>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="会话与资料">
+        <section class="panel" aria-labelledby="conversations-title">
+          <div class="section-header">
+            <h2 id="conversations-title">历史会话</h2>
+            <button id="new-conversation" type="button" class="secondary compact">新建会话</button>
+          </div>
+          <p id="conversation-status" class="hint" role="status">正在读取会话…</p>
+          <ul id="conversation-list" class="row-list conversations"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="knowledge-title">
+          <h2 id="knowledge-title">资料库</h2>
+          <form id="upload-form" class="form">
+            <label for="document-file">选择资料文件</label>
+            <input id="document-file" type="file" accept=".txt,.md" aria-describedby="file-hint" required>
+            <p id="file-hint" class="hint">支持 UTF-8 编码的 .txt 和 .md，单份最多 50,000 字符。</p>
+            <button type="submit" class="secondary">导入资料</button>
+          </form>
+          <p id="upload-status" class="status" role="status"></p>
+
+          <div class="documents">
+            <h3>已导入资料</h3>
+            <p id="document-status" class="hint" role="status">正在读取资料列表…</p>
+            <ul id="document-list" class="row-list document-list"></ul>
+          </div>
+        </section>
+      </aside>
+
+      <section class="panel" aria-labelledby="question-title">
+        <div class="section-header">
+          <h2 id="question-title">新对话</h2>
+          <button id="delete-conversation" type="button" class="delete-button compact" hidden>删除会话</button>
+        </div>
+        <p id="history-empty" class="hint">导入资料后提问，回答会附上命中的原文。</p>
+        <div id="history" class="history" aria-label="问答记录"></div>
+        <form id="question-form" class="form">
+          <label for="question">问题</label>
+          <textarea id="question" rows="3" maxlength="1000" required
+            placeholder="例如，资料是如何解释这个概念的？"></textarea>
+          <div class="actions">
+            <button id="ask-button" type="submit">检索并回答</button>
+            <button id="search-button" type="button" class="secondary">只检索资料</button>
+          </div>
+        </form>
+        <p id="question-status" class="status" role="status"></p>
+
+        <section id="search-result" class="result" aria-labelledby="search-title" hidden>
+          <h3 id="search-title">检索结果</h3>
+          <p id="search-empty" class="hint" hidden>未找到与问题相关的资料。</p>
+          <div id="search-sources"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
