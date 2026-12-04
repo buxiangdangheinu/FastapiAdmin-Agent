@@ -118,6 +118,4 @@ uv pip install -r requirements-agent.txt
 | 智能助手会话 | `backend/data/chat.sqlite3` | `CHAT_DB_PATH` |
 | 文档片段、向量与知识库会话 | `backend/data/rag.sqlite3` | `RAG_DB_PATH` |
 
-## 第三方许可
 
-日历、汇率及天气工具复用了 x-langchain 的实现，适用其 MIT 许可。 [许可证](backend/app/ai/LICENSE.x-langchain)
