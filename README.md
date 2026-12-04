@@ -1,26 +1,30 @@
-# FastapiAdmin Learning
+# FastapiAdmin-Agent
 
-这是一个从零开发的 FastAPI + Vue 3 后台管理系统学习项目。
+FastapiAdmin-Agent 是面向团队知识查询与业务工具集成的多模型 AI 助手平台。用户可以在网页工作台查询日历和汇率，也可以导入制度、操作手册与产品资料，获得附有文档出处的回答。业务系统可以通过 FastAPI 接口接入对话和检索能力。
 
-参考项目：FastapiAdmin。
+## 核心功能
 
-## 学习目标
+| 功能 | 说明 |
+| --- | --- |
+| 多模型对话 | 通过服务端配置接入阿里云百炼、DeepSeek 或豆包。网页逐段展示回复，并支持在同一会话中继续追问。 |
+| Agent 工具调用 | 在线对话可调用日历与汇率工具。配置高德 API 密钥后可查询天气。 |
+| 知识库问答 | 导入 UTF-8 编码的 `.txt` 和 `.md` 文件，按语义相似度检索文档片段。回答附带命中的文件名和原文。 |
+| 检索核对 | 「只检索资料」可查看命中的片段与相似度，便于核对资料覆盖范围。 |
+| 会话历史 | 普通对话和知识库问答均支持流式响应与历史记录。知识库问答会结合当前会话的近期消息理解追问。 |
 
-- 掌握 FastAPI 后端开发
-- 掌握 Vue 3 前端开发
-- 理解前后端接口通信
-- 理解数据库、Redis、权限和任务系统
-- 完成项目测试、构建和部署
+## 技术架构
 
-## 当前阶段
+| 模块 | 技术与职责 |
+| --- | --- |
+| [对话工作台](frontend/web) | Vue 3 和 Vite，提供会话列表、流式消息与知识库入口。 |
+| [API 服务](backend/app/routers) | FastAPI 和 Pydantic，提供参数校验、接口文档与 NDJSON 流式响应。 |
+| [模型与工具编排](backend/app/ai) | LangChain 和 LangGraph，负责在线模型接入与 Agent 工具调用。 |
+| [知识库服务](backend/app/services/rag.py) | 文档分块、向量化、余弦相似度检索与基于来源的回答。知识库页面由 FastAPI 提供。 [页面代码](backend/app/static/rag/index.html) |
+| [会话存储](backend/app/services) | SQLite，持久化会话、问答记录、知识库片段与向量。 |
 
-FastAPI 后端已接入 AI 对话服务和知识库问答。两个入口都支持流式回答和会话历史。
+## 部署与访问
 
-## 运行智能助手
-
-本地模式可以查询日期和星期，也支持「那第二天呢？」等日期追问。聊天页面通过 FastAPI 读取和保存会话，历史记录保存在 `backend/data/chat.sqlite3`。
-
-从 GitHub 克隆源码后，在项目根目录打开 PowerShell，先构建 Vue 页面，再启动 FastAPI。
+准备 Python 3.12 或更高版本、`uv`、Node.js 20 或更高版本以及 npm。从仓库根目录打开 PowerShell，构建前端并启动后端。
 
 ```powershell
 cd frontend/web
@@ -31,67 +35,89 @@ uv sync --locked
 uv run --no-sync uvicorn main:app --host 127.0.0.1 --port 8001
 ```
 
-- [聊天页面](http://127.0.0.1:8001/chat/)
-- [API 文档](http://127.0.0.1:8001/docs)
+| 入口 | 地址 |
+| --- | --- |
+| 智能助手 | [http://127.0.0.1:8001/chat/](http://127.0.0.1:8001/chat/) |
+| 知识库问答 | [http://127.0.0.1:8001/rag](http://127.0.0.1:8001/rag) |
+| 交互式 API 文档 | [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) |
 
-可以在 `/docs` 中调用 `POST /api/ai/chat`，传入 `{"message":"2026 年 12 月 1 日是星期几？"}`。响应中的 `conversation.id` 可作为下一次请求的 `conversation_id`。
+默认配置为 `AI_PROVIDER=demo`，可以在智能助手中查询日期和星期，并验证同一会话下的日期追问。
 
-Vue 页面使用 `POST /api/ai/chat/stream`，后端逐行发送 `tool`、`delta` 和 `done` 事件。发送 `done` 前会保存本轮问答。列表和详情由 `/api/ai/conversations` 提供。
+## 模型配置
 
-## 接入在线模型
+在 `backend` 目录运行以下命令，从模板创建本地配置文件。 [配置模板](backend/env/.env.dev.example)
 
-在 `backend` 安装 LangChain 相关依赖，并创建环境配置文件。
+```powershell
+if (!(Test-Path -LiteralPath env/.env.dev)) {
+    Copy-Item -LiteralPath env/.env.dev.example -Destination env/.env.dev
+}
+```
+
+### 智能助手
+
+接入在线模型时，在 `backend` 安装 Agent 依赖，然后修改 `backend/env/.env.dev`。
 
 ```powershell
 uv pip install -r requirements-agent.txt
-Copy-Item env/.env.dev.example env/.env.dev
 ```
 
-在 `backend/env/.env.dev` 选择 `AI_PROVIDER=aliyun`、`deepseek` 或 `doubao`。用 `AI_MODEL` 指定模型，用 `AI_API_KEY` 或服务端环境变量配置密钥。百炼也支持读取 `DASHSCOPE_API_KEY` 环境变量。
+| 配置 | 用途 |
+| --- | --- |
+| `AI_PROVIDER` | 选择 `aliyun`、`deepseek` 或 `doubao`。 |
+| `AI_MODEL` | 指定服务端已开通的模型名称。 |
+| `AI_API_KEY` | 在线模型密钥。百炼在此项为空时读取 `DASHSCOPE_API_KEY`。 |
+| `AI_BASE_URL` | 覆盖模型提供方的默认 API 地址。 |
+| `AMAP_API_KEY` | 启用高德天气查询工具。 |
 
-例如，用已有的百炼密钥运行 `qwen3.8-max-0902` 时，可以设置以下两项，再启动后端。
+### 知识库问答
 
-```dotenv
-AI_PROVIDER=aliyun
-AI_MODEL=qwen3.8-max-0902
-```
+知识库问答使用独立的模型配置。向量模型用于资料和问题的向量化，对话模型用于追问改写和答案生成。
 
-`AI_BASE_URL` 可覆盖模型提供方的默认地址。在线模式会向 LangChain Agent 注册日历和汇率工具。配置 `AMAP_API_KEY` 后会另外注册天气工具。
+| 配置 | 用途 |
+| --- | --- |
+| `RAG_API_KEY` | 知识库模型服务的 API 密钥。 |
+| `RAG_BASE_URL` | OpenAI 兼容 API 根地址，包含 `/v1`。百炼的地址需与密钥所在地域一致。 |
+| `RAG_CHAT_MODEL` | 支持流式输出的对话模型，默认 `qwen-plus`。 |
+| `RAG_EMBEDDING_MODEL` | 文本向量模型，默认 `text-embedding-v4`。 |
+| `RAG_TOP_K` | 每次检索最多返回的片段数，默认 `4`。 |
+| `RAG_MIN_SIMILARITY` | 余弦相似度下限，默认 `0.45`。 |
 
-从 x-langchain 复用的日历、汇率和天气工具受 MIT 许可，许可见 `backend/app/ai/LICENSE.x-langchain`。
+修改配置后，重新运行启动 Uvicorn 的命令。选择百炼模型时，可查阅服务商的接口说明。 [向量接口](https://www.alibabacloud.com/help/en/model-studio/embedding-interfaces-compatible-with-openai) · [对话接口](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
 
-## 知识库问答
+## 知识库工作流程
 
-按上面的步骤启动 FastAPI，在智能助手侧栏点击「知识库问答」，也可以直接打开 [知识库问答](http://127.0.0.1:8001/rag)。
+1. **导入资料**。服务对文本分块、生成向量并写入 SQLite。同一索引中重复导入相同内容时复用已有记录。
+2. **检索片段**。新问题或经上下文补全的追问先转为向量，再按余弦相似度选取达到阈值的前 `K` 个片段。
+3. **生成答案**。服务将问题与命中片段交给问答模型，流式返回答案和来源。空库或检索无命中时，直接返回资料不足的提示。
 
-在 backend/env/.env.dev 里填写模型服务配置。
+可以导入一份 `报销制度.md`，写入一条提交截止日期和一组凭证要求。先问「什么时候提交差旅报销」，再追问「需要哪些凭证」。使用「只检索资料」核对文件名、片段与相似度。
 
-| 变量 | 用途 |
-|---|---|
-| RAG_API_KEY | 模型服务的 API Key。也可以通过系统环境变量提供。 |
-| RAG_BASE_URL | OpenAI 兼容 API 根地址，含 /v1。使用百炼时，地址需和 API Key 所在地域一致。 |
-| RAG_CHAT_MODEL | 用于追问改写与回答问题，需要支持流式输出。示例配置使用 qwen-plus。 |
-| RAG_EMBEDDING_MODEL | 生成文档片段和问题向量的模型。示例配置使用 text-embedding-v4。 |
-| RAG_TOP_K、RAG_MIN_SIMILARITY | 最多返回的片段数和余弦相似度下限，默认分别为 4 和 0.45。 |
+资料导入时，文档片段会发送到配置的向量服务。检索和回答阶段分别向模型发送检索问题及生成答案所需的上下文。同一部署的知识库会话共用资料索引。切换向量模型或接口地址后，为新索引重新导入资料。
 
-百炼支持在 OpenAI 兼容接口中分别调用向量模型和问答模型。确认所选地域能调用两个模型。 [向量接口](https://www.alibabacloud.com/help/en/model-studio/embedding-interfaces-compatible-with-openai) · [问答接口](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+## API 接入
 
-导入一份 UTF-8 的 .txt 或 .md 文件，例如在「课程安排.md」写入「北辰课程有 6 次练习，每次 35 分钟」。先问「北辰课程有几次练习？」，再问「那每次多久？」。服务用最近四轮同一会话的记录补全追问。回答逐段显示，结束后连同问题和原文出处一起保存。
+| 方法 | 接口 | 用途 |
+| --- | --- | --- |
+| `GET` | `/api/ai/info` | 查询当前通用对话模式、模型提供方和模型名称。 |
+| `POST` | `/api/ai/chat` | 同步返回智能助手回答，请求字段为 `message`。 |
+| `POST` | `/api/ai/chat/stream` | 流式返回工具调用、回答片段和保存后的问答。 |
+| `GET` | `/api/ai/conversations`、`/api/ai/conversations/{conversation_id}` | 列出普通对话或读取某个会话的历史。 |
+| `POST`、`GET` | `/api/rag/documents` | 导入 `filename` 和 `content`，或列出当前索引中的资料。 |
+| `POST` | `/api/rag/search` | 接收 `question`，返回命中原文、文件名与相似度。 |
+| `POST` | `/api/rag/chat` | 同步返回知识库回答和来源。 |
+| `GET`、`POST` | `/api/rag/conversations` | 列出或创建知识库会话。 |
+| `GET`、`DELETE` | `/api/rag/conversations/{conversation_id}` | 读取或删除指定知识库会话。 |
+| `POST` | `/api/rag/conversations/{conversation_id}/chat` | 接收 `question`，在已有知识库会话中流式作答。 |
 
-点击「只检索资料」可以直接核对命中的文件、片段和相似度。这一步只调用向量接口，检索结果与会话记录独立。
+普通对话可通过 `conversation_id` 续接。流式接口使用 `application/x-ndjson`，智能助手的事件类型为 `tool`、`delta`、`done`，知识库会话的事件类型为 `sources`、`delta`、`done`。`done` 代表本轮问答已保存。流中错误通过 `error` 事件返回。
 
-| 接口 | 用途 |
-|---|---|
-| POST /api/rag/documents | 接收 filename 和 content，对资料分块并生成向量。同一内容重复提交时返回已有资料。 |
-| GET /api/rag/documents | 列出当前向量模型索引中的资料。 |
-| POST /api/rag/search | 接收 question，返回匹配的来源片段和相似度。 |
-| POST /api/rag/chat | 接收 question，同步返回单轮回答和来源片段。 |
-| GET、POST /api/rag/conversations | 列出或创建会话。 |
-| GET、DELETE /api/rag/conversations/{id} | 读取或删除指定会话。 |
-| POST /api/rag/conversations/{id}/chat | 接收 question，逐行返回 NDJSON 事件。 |
+## 本地数据
 
-流事件依次提供 sources、delta 和 done。done 包含已经保存的本轮问答。流中发生错误时返回 error。上游使用支持流式 Chat Completions 的接口。 [百炼流式响应格式](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+| 数据 | 默认路径 | 路径配置 |
+| --- | --- | --- |
+| 智能助手会话 | `backend/data/chat.sqlite3` | `CHAT_DB_PATH` |
+| 文档片段、向量与知识库会话 | `backend/data/rag.sqlite3` | `RAG_DB_PATH` |
 
-文档片段、文件名、向量和历史会话保存在 backend/data/rag.sqlite3。导入时向量服务收到原始片段，提问时向量服务收到检索问题。命中的片段和问题一起交给问答模型。空库和没有达到相似度阈值的查询直接返回提示。本地会话共用同一个资料库。
+## 第三方许可
 
-可通过 RAG_DB_PATH 指定数据库文件。切换向量模型或服务地址后，需要为新的索引重新导入文档。
+日历、汇率及天气工具复用了 x-langchain 的实现，适用其 MIT 许可。 [许可证](backend/app/ai/LICENSE.x-langchain)
